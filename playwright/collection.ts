@@ -1,6 +1,6 @@
 import { Locator } from '@playwright/test';
 
-export type ItemClass<T> = new (...args: unknown[]) => T;
+export type ItemClass<T> = new (locator: Locator) => T;
 
 interface FilterOptions {
     has?: Locator;
