@@ -3,7 +3,7 @@ import { collection } from '../playwright/collection';
 import { CartItem } from './cart_item';
 
 export class Cart extends Component {
-    items = collection(this.page.locator('.cart_item'), CartItem);
+    items = collection(this.page.locator('.cart_item')).of(CartItem);
     cartBadge = this.page.locator('.shopping_cart_badge');
     continueShoppingButton = this.page.locator('[data-test="continue-shopping"]');
     checkoutButton = this.page.locator('[data-test="checkout"]');

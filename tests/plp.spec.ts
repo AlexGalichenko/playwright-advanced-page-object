@@ -1,5 +1,16 @@
 import { test, expect } from '../playwright/core';
 
+const PRODUCTS_AZ = [
+    'Sauce Labs Backpack',
+    'Sauce Labs Bike Light',
+    'Sauce Labs Bolt T-Shirt',
+    'Sauce Labs Fleece Jacket',
+    'Sauce Labs Onesie',
+    'Test.allTheThings() T-Shirt (Red)',
+];
+
+const PRICES_LOW_HIGH = ['$7.99', '$9.99', '$15.99', '$15.99', '$29.99', '$49.99'];
+
 test.describe('Product Listing Page', () => {
     test.beforeEach(async ({ app }) => {
         await app.login.goto();
@@ -7,59 +18,43 @@ test.describe('Product Listing Page', () => {
     });
 
     test('shows 6 products', async ({ app }) => {
-        const count = await app.plp.products.count();
-        expect(count).toBe(6);
+        await expect(app.plp.products.locator).toHaveCount(6);
     });
 
     test('each product has name, price, and add-to-cart button', async ({ app }) => {
-        const items = await app.plp.products.all();
-        for (const item of items) {
-            await expect(item.name).toBeVisible();
-            await expect(item.price).toBeVisible();
-            await expect(item.addToCartButton).toBeVisible();
-        }
+        await expect(app.plp.products.locator.locator('.inventory_item_name')).toHaveCount(6);
+        await expect(app.plp.products.locator.locator('.inventory_item_price')).toHaveCount(6);
+        await expect(app.plp.products.locator.locator('button[data-test^="add-to-cart"]')).toHaveCount(6);
     });
 
     test('sort A to Z shows products in alphabetical order', async ({ app }) => {
         await app.plp.sortBy('az');
-        const items = await app.plp.products.all();
-        const names = await Promise.all(items.map((item) => item.getName()));
-        expect(names).toEqual([...names].sort());
+        await expect(app.plp.products.locator.locator('.inventory_item_name')).toHaveText(PRODUCTS_AZ);
     });
 
     test('sort Z to A shows products in reverse alphabetical order', async ({ app }) => {
         await app.plp.sortBy('za');
-        const items = await app.plp.products.all();
-        const names = await Promise.all(items.map((item) => item.getName()));
-        expect(names).toEqual([...names].sort().reverse());
+        await expect(app.plp.products.locator.locator('.inventory_item_name')).toHaveText([...PRODUCTS_AZ].reverse());
     });
 
     test('sort price low to high shows cheapest product first', async ({ app }) => {
         await app.plp.sortBy('lohi');
-        const items = await app.plp.products.all();
-        const prices = await Promise.all(items.map((item) => item.getPrice()));
-        const sorted = [...prices].sort((a, b) => a - b);
-        expect(prices).toEqual(sorted);
+        await expect(app.plp.products.locator.locator('.inventory_item_price')).toHaveText(PRICES_LOW_HIGH);
     });
 
     test('sort price high to low shows most expensive product first', async ({ app }) => {
         await app.plp.sortBy('hilo');
-        const items = await app.plp.products.all();
-        const prices = await Promise.all(items.map((item) => item.getPrice()));
-        const sorted = [...prices].sort((a, b) => b - a);
-        expect(prices).toEqual(sorted);
+        await expect(app.plp.products.locator.locator('.inventory_item_price')).toHaveText([...PRICES_LOW_HIGH].reverse());
     });
 
     test('adding item to cart shows badge with count 1', async ({ app }) => {
         await app.plp.products.first().addToCart();
-        await expect(app.plp.cartBadge).toBeVisible();
         await expect(app.plp.cartBadge).toHaveText('1');
     });
 
     test('adding two items shows badge with count 2', async ({ app }) => {
-        const items = await app.plp.products.all();
-        await items[0].addToCart();
-        await items[1].addToCart();
+        await app.plp.products.first().addToCart();
+        await app.plp.products.nth(1).addToCart();
         await expect(app.plp.cartBadge).toHaveText('2');
     });
 

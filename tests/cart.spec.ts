@@ -7,23 +7,19 @@ test.describe('Cart', () => {
     });
 
     test('added item appears in cart', async ({ app }) => {
-        const product = app.plp.products.first();
-        const productName = await product.getName();
-        await product.addToCart();
+        await app.plp.products.first().addToCart();
         await app.plp.openCart();
 
-        const cartItem = app.cart.items.first();
-        await expect(cartItem.name).toHaveText(productName);
+        await expect(app.cart.items.locator).toHaveCount(1);
+        await expect(app.cart.items.first().name).toHaveText('Sauce Labs Backpack');
     });
 
     test('cart shows correct item count', async ({ app }) => {
-        const items = await app.plp.products.all();
-        await items[0].addToCart();
-        await items[1].addToCart();
+        await app.plp.products.first().addToCart();
+        await app.plp.products.nth(1).addToCart();
         await app.plp.openCart();
 
-        const count = await app.cart.items.count();
-        expect(count).toBe(2);
+        await expect(app.cart.items.locator).toHaveCount(2);
     });
 
     test('removing item from cart empties the cart', async ({ app }) => {
@@ -31,8 +27,7 @@ test.describe('Cart', () => {
         await app.plp.openCart();
 
         await app.cart.items.first().remove();
-        const count = await app.cart.items.count();
-        expect(count).toBe(0);
+        await expect(app.cart.items.locator).toHaveCount(0);
     });
 
     test('removing item from cart removes badge', async ({ app }) => {
@@ -53,11 +48,10 @@ test.describe('Cart', () => {
 
     test('cart preserves item price', async ({ app }) => {
         const product = app.plp.products.first();
-        const plpPrice = await product.getPrice();
+        const priceText = await product.price.textContent();
         await product.addToCart();
         await app.plp.openCart();
 
-        const cartPrice = await app.cart.items.first().getPrice();
-        expect(cartPrice).toBe(plpPrice);
+        await expect(app.cart.items.first().price).toHaveText(priceText!);
     });
 });

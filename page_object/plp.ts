@@ -8,7 +8,7 @@ export class PLP extends Component {
     logo = this.page.locator('.app_logo');
     title = this.page.locator('.title');
     sortDropdown = this.page.locator('[data-test="product-sort-container"]');
-    products = collection(this.page.locator('.inventory_item'), ProductItem);
+    products = collection(this.page.locator('.inventory_item')).of(ProductItem);
     cartBadge = this.page.locator('.shopping_cart_badge');
     cartLink = this.page.locator('.shopping_cart_link');
 

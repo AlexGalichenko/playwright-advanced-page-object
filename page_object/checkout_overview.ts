@@ -3,7 +3,7 @@ import { collection } from '../playwright/collection';
 import { CartItem } from './cart_item';
 
 export class CheckoutOverview extends Component {
-    items = collection(this.page.locator('.cart_item'), CartItem);
+    items = collection(this.page.locator('.cart_item')).of(CartItem);
     subtotalLabel = this.page.locator('.summary_subtotal_label');
     taxLabel = this.page.locator('.summary_tax_label');
     totalLabel = this.page.locator('.summary_total_label');

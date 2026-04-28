@@ -18,21 +18,18 @@ test.describe('Checkout', () => {
         test('empty first name shows validation error', async ({ app }) => {
             await app.checkoutInfo.fill('', CUSTOMER.lastName, CUSTOMER.postalCode);
             await app.checkoutInfo.continue();
-            await expect(app.checkoutInfo.errorMessage).toBeVisible();
             await expect(app.checkoutInfo.errorMessage).toContainText('First Name is required');
         });
 
         test('empty last name shows validation error', async ({ app }) => {
             await app.checkoutInfo.fill(CUSTOMER.firstName, '', CUSTOMER.postalCode);
             await app.checkoutInfo.continue();
-            await expect(app.checkoutInfo.errorMessage).toBeVisible();
             await expect(app.checkoutInfo.errorMessage).toContainText('Last Name is required');
         });
 
         test('empty postal code shows validation error', async ({ app }) => {
             await app.checkoutInfo.fill(CUSTOMER.firstName, CUSTOMER.lastName, '');
             await app.checkoutInfo.continue();
-            await expect(app.checkoutInfo.errorMessage).toBeVisible();
             await expect(app.checkoutInfo.errorMessage).toContainText('Postal Code is required');
         });
 
@@ -56,21 +53,24 @@ test.describe('Checkout', () => {
         });
 
         test('overview shows the ordered item', async ({ app }) => {
-            const count = await app.checkoutOverview.items.count();
-            expect(count).toBe(1);
+            await expect(app.checkoutOverview.items.locator).toHaveCount(1);
         });
 
-        test('overview shows subtotal and total', async ({ app }) => {
-            await expect(app.checkoutOverview.subtotalLabel).toBeVisible();
-            await expect(app.checkoutOverview.taxLabel).toBeVisible();
-            await expect(app.checkoutOverview.totalLabel).toBeVisible();
+        test('overview shows subtotal, tax, and total', async ({ app }) => {
+            await expect(app.checkoutOverview.subtotalLabel).toContainText('Item total: $');
+            await expect(app.checkoutOverview.taxLabel).toContainText('Tax: $');
+            await expect(app.checkoutOverview.totalLabel).toContainText('Total: $');
         });
 
         test('total equals subtotal plus tax', async ({ app }) => {
-            const subtotal = await app.checkoutOverview.getSubtotal();
-            const total = await app.checkoutOverview.getTotal();
-            const taxText = await app.checkoutOverview.taxLabel.textContent();
+            const [subtotalText, taxText, totalText] = await Promise.all([
+                app.checkoutOverview.subtotalLabel.textContent(),
+                app.checkoutOverview.taxLabel.textContent(),
+                app.checkoutOverview.totalLabel.textContent(),
+            ]);
+            const subtotal = parseFloat(subtotalText!.replace(/[^0-9.]/g, ''));
             const tax = parseFloat(taxText!.replace(/[^0-9.]/g, ''));
+            const total = parseFloat(totalText!.replace(/[^0-9.]/g, ''));
             expect(total).toBeCloseTo(subtotal + tax, 2);
         });
 
@@ -89,7 +89,6 @@ test.describe('Checkout', () => {
         });
 
         test('shows order confirmation', async ({ app }) => {
-            await expect(app.checkoutComplete.header).toBeVisible();
             await expect(app.checkoutComplete.header).toContainText('Thank you');
         });
 
