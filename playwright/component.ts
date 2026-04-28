@@ -1,5 +1,19 @@
 import { Expect, Locator, Page, expect } from '@playwright/test';
 
+type ComponentClass<T> = new (locator: Locator) => T;
+
+class ComponentBuilder {
+    constructor(private locator: Locator) {}
+
+    of<T>(componentClass: ComponentClass<T>): T {
+        return new componentClass(this.locator);
+    }
+}
+
+export function component(locator: Locator): ComponentBuilder {
+    return new ComponentBuilder(locator);
+}
+
 export class Component {
     locator: Locator;
     page: Page;
