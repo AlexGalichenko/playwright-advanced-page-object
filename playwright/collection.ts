@@ -1,6 +1,6 @@
 import { Locator } from '@playwright/test';
 
-export type ItemClass<T> = new (...args: unknown[]) => T;
+export type ItemClass<T> = new (locator: Locator) => T;
 
 interface FilterOptions {
     has?: Locator;
@@ -170,21 +170,14 @@ class Collection<T> {
     }
 }
 
-/**
- * Declare collection of compoennts
- * @param locator - locator describing collection of components
- * @param itemClass - class describing single element of collection
- * @example
- * class Table extends Component {
- *  rows = collection(this.baseLocator.locator('tr'), Row);
- * }
- *
- * class Row extends Component {
- *  checkbox = this.baseLocator.locator('input[type=checkbox]')
- * }
- *
- * await table.rows.nth(0).checkbox.click();
- */
-export function collection<T>(locator: Locator, itemClass: ItemClass<T>) {
-    return new Collection(locator, itemClass);
+class CollectionBuilder {
+    constructor(private locator: Locator) {}
+
+    of<T>(itemClass: ItemClass<T>): Collection<T> {
+        return new Collection(this.locator, itemClass);
+    }
+}
+
+export function collection(locator: Locator): CollectionBuilder {
+    return new CollectionBuilder(locator);
 }

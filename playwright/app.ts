@@ -7,7 +7,7 @@ export class App {
     expect: Expect;
     root: Page | FrameLocator;
 
-    constructor({ page, browser, context }) {
+    constructor({ page, browser, context }: { page: Page; browser: Browser; context: BrowserContext }) {
         this.root = this.page = page;
         this.browser = browser;
         this.context = context;
@@ -17,7 +17,7 @@ export class App {
     async switchWindow(predicate: (page: Page, index: number, pages: Page[]) => boolean): Promise<void> {
         const prototype = Object.getPrototypeOf(this);
         await this.expect.poll(() => this.context.pages().find(predicate), { intervals: [1000] }).not.toBeFalsy();
-        const newPage = this.context.pages().find(predicate);
+        const newPage = this.context.pages().find(predicate)!;
         await newPage.bringToFront();
         this.page = newPage;
     }
@@ -26,7 +26,7 @@ export class App {
         await this.switchWindow((_, i) => i === index);
     }
 
-    async sleep(ms): Promise<void> {
+    async sleep(ms: number): Promise<void> {
         return new Promise((resolve) => setTimeout(() => resolve(), ms));
     }
 }

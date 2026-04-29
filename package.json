@@ -16,8 +16,9 @@
     "url": "https://github.com/AlexGalichenko/playwright-advanced-page-object/issues"
   },
   "homepage": "https://github.com/AlexGalichenko/playwright-advanced-page-object#readme",
-  "devDependencies": {
-    "@playwright/test": "^1.56.1",
-    "@types/node": "^24.10.0"
+  "dependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
   }
 }
