@@ -3,13 +3,17 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "debug": "playwright test --ui",
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlexGalichenko/playwright-advanced-page-object.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Oleksandr Halichenko",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
@@ -17,8 +21,11 @@
   },
   "homepage": "https://github.com/AlexGalichenko/playwright-advanced-page-object#readme",
   "dependencies": {
-    "@playwright/test": "^1.59.1",
-    "@types/node": "^25.6.0",
+    "@faker-js/faker": "^10.5.0",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^26.1.0",
+    "date-fns": "^4.4.0",
+    "dotenv": "^17.4.2",
     "typescript": "^6.0.3"
   }
 }

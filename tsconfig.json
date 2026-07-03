@@ -6,11 +6,13 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "outDir": "dist",
-    "rootDir": "."
+    "rootDir": ".",
+    "types": [
+      "node"
+    ]
   },
   "include": [
-    "page_object/**/*.ts",
-    "playwright/**/*.ts",
+    "./**/*.ts",
     "tests/**/*.ts"
   ],
   "exclude": [

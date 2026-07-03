@@ -6,7 +6,7 @@ test.describe('Cart', () => {
         await app.login.login({ username: 'standard_user', password: 'secret_sauce' });
     });
 
-    test('added item appears in cart', async ({ app }) => {
+    test('added item appears in cart', async ({ app, data }) => {
         await app.plp.products.first().addToCart();
         await app.plp.openCart();
 
